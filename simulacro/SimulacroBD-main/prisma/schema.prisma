@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement()) @db.UnsignedInt
+  name         String        @db.VarChar(150)
+  email        String        @unique @db.VarChar(255)
+  phone        String?       @db.VarChar(50)
+  address      String?       @db.Text
+  appointments Appointment[]
+
+  @@map("patients")
+}
+
+model Doctor {
+  id           Int           @id @default(autoincrement()) @db.UnsignedInt
+  name         String        @db.VarChar(150)
+  email        String        @unique @db.VarChar(255)
+  specialty    String        @db.VarChar(120)
+  appointments Appointment[]
+
+  @@index([specialty])
+  @@map("doctors")
+}
+
+model Insurance {
+  id                 Int           @id @default(autoincrement()) @db.UnsignedInt
+  name               String        @unique @db.VarChar(150)
+  coveragePercentage Decimal       @map("coverage_percentage") @db.Decimal(5, 2)
+  appointments       Appointment[]
+
+  @@map("insurances")
+}
+
+model Appointment {
+  id                   Int        @id @default(autoincrement()) @db.UnsignedInt
+  appointmentId        String     @unique @map("appointment_id") @db.VarChar(50)
+  appointmentDate      DateTime   @map("appointment_date") @db.Date
+  patientId            Int        @map("patient_id") @db.UnsignedInt
+  doctorId             Int        @map("doctor_id") @db.UnsignedInt
+  insuranceId          Int?       @map("insurance_id") @db.UnsignedInt
+  treatmentCode        String     @map("treatment_code") @db.VarChar(50)
+  treatmentDescription String     @map("treatment_description") @db.Text
+  treatmentCost        Decimal    @map("treatment_cost") @db.Decimal(12, 2)
+  amountPaid           Decimal    @map("amount_paid") @db.Decimal(12, 2)
+
+  patient   Patient   @relation(fields: [patientId], references: [id])
+  doctor    Doctor    @relation(fields: [doctorId], references: [id])
+  insurance Insurance? @relation(fields: [insuranceId], references: [id])
+
+  @@index([appointmentDate])
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([insuranceId])
+  @@map("appointments")
+}
